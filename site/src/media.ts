@@ -1,4 +1,4 @@
-const M = '/media'
+const M = `${import.meta.env.BASE_URL}media`
 
 export const photos = [
   'foggy_appalachia_-_003.jpg',

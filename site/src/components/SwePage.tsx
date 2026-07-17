@@ -107,7 +107,12 @@ export default function SwePage() {
               className="swe-chip"
             />
             <ScrambleLink text="EMAIL" href="mailto:barnesmj2k@gmail.com" className="swe-chip" />
-            <ScrambleLink text="RESUME.PDF ↓" href="/Matthew_Barnes_Resume.pdf" external className="swe-chip swe-chip-solid" />
+            <ScrambleLink
+              text="RESUME.PDF ↓"
+              href={`${import.meta.env.BASE_URL}Matthew_Barnes_Resume.pdf`}
+              external
+              className="swe-chip swe-chip-solid"
+            />
           </div>
         </section>
 
