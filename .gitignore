@@ -1,0 +1,26 @@
+# Source art (originals live here — too large / not needed for the built site)
+Art/
+SWE/
+
+# Node
+node_modules/
+site/node_modules/
+
+# Build output (published by CI, not committed)
+site/dist/
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Logs
+logs
+*.log
+npm-debug.log*

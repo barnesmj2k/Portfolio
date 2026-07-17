@@ -1,0 +1,354 @@
+/* ============ SWE SIDE ============ */
+.face-back {
+  background: #0c0e0c;
+}
+
+.swe {
+  min-height: 100%;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 47px, rgba(120, 220, 150, 0.05) 47px 48px),
+    repeating-linear-gradient(90deg, transparent 0 47px, rgba(120, 220, 150, 0.05) 47px 48px),
+    #0c0e0c;
+  color: #e8e6de;
+  font-family: var(--font-mono);
+}
+
+.swe-accent {
+  color: #5ee889;
+}
+
+/* nav */
+.swe-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  background: #0c0e0c;
+  border-bottom: 2px solid #5ee889;
+}
+
+.swe-logo {
+  font-weight: 700;
+  padding: 0.85rem 1.2rem;
+  color: #5ee889;
+  border-right: 2px solid #5ee88955;
+  display: flex;
+  align-items: center;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.swe-nav nav {
+  display: flex;
+  flex: 1;
+}
+
+.swe-nav nav a {
+  padding: 0.85rem 1.2rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  display: flex;
+  align-items: center;
+  border-right: 2px solid #5ee88922;
+  transition: background 0.15s, color 0.15s;
+}
+
+.swe-nav nav a:hover {
+  background: #5ee889;
+  color: #0c0e0c;
+}
+
+.swe-flip {
+  background: #5ee889;
+  color: #0c0e0c;
+  border-left: 2px solid #5ee889;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  padding: 0.85rem 1.4rem;
+}
+
+.swe-flip:hover {
+  background: #e8e6de;
+}
+
+/* hero */
+.swe-hero {
+  padding: clamp(3rem, 7vw, 6rem) clamp(1rem, 4vw, 4rem) clamp(2rem, 5vw, 4rem);
+  border-bottom: 1px solid #5ee88933;
+}
+
+.swe-kicker {
+  color: #5ee889;
+  letter-spacing: 0.18em;
+  font-size: 0.85rem;
+  margin-bottom: 1.2rem;
+}
+
+.swe-title {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 11vw, 9rem);
+  line-height: 0.92;
+  color: #f2f0e8;
+  letter-spacing: -0.01em;
+}
+
+.swe-cursor-block {
+  color: #5ee889;
+  animation: blink 1.1s step-end infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swe-cursor-block {
+    animation: none;
+  }
+}
+
+.swe-summary {
+  font-family: var(--font-body);
+  max-width: 68ch;
+  margin-top: 1.8rem;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: #c9c7bd;
+}
+
+.swe-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 2rem;
+}
+
+.swe-chip {
+  border: 2px solid #5ee889;
+  color: #5ee889;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  transition: background 0.15s, color 0.15s;
+  font-family: var(--font-mono);
+}
+
+.swe-chip:hover {
+  background: #5ee889;
+  color: #0c0e0c;
+}
+
+.swe-chip-solid {
+  background: #5ee889;
+  color: #0c0e0c;
+}
+
+.swe-chip-solid:hover {
+  background: #e8e6de;
+  border-color: #e8e6de;
+}
+
+/* sections */
+.swe-section {
+  padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1rem, 4vw, 4rem);
+  border-bottom: 1px solid #5ee88933;
+  scroll-margin-top: 60px;
+}
+
+.swe-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 4vw, 2.8rem);
+  color: #f2f0e8;
+  margin-bottom: 2rem;
+  letter-spacing: 0.02em;
+}
+
+.swe-num {
+  color: #5ee889;
+  font-family: var(--font-mono);
+  font-size: 0.6em;
+  vertical-align: 0.25em;
+  margin-right: 0.6rem;
+}
+
+/* jobs */
+.swe-job {
+  border: 1px solid #5ee88944;
+  border-left: 6px solid #5ee889;
+  padding: 1.4rem 1.6rem;
+  margin-bottom: 1.4rem;
+  background: #101310;
+}
+
+.swe-job-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.swe-job h3 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: #f2f0e8;
+}
+
+.swe-dates {
+  color: #5ee889;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+}
+
+.swe-role {
+  color: #8f8d84;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  margin: 0.35rem 0 0.9rem;
+}
+
+.swe-job ul,
+.swe-project ul {
+  font-family: var(--font-body);
+  color: #c9c7bd;
+  line-height: 1.6;
+  padding-left: 1.2rem;
+  font-size: 0.95rem;
+}
+
+.swe-job li + li,
+.swe-project li + li {
+  margin-top: 0.4rem;
+}
+
+.swe-job li::marker,
+.swe-project li::marker {
+  color: #5ee889;
+  content: '> ';
+  font-family: var(--font-mono);
+}
+
+.swe-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 1rem;
+}
+
+.swe-tags span {
+  border: 1px solid #5ee88966;
+  color: #5ee889;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  padding: 0.25rem 0.6rem;
+}
+
+/* projects */
+.swe-projects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: 1.4rem;
+}
+
+.swe-project {
+  border: 1px solid #5ee88944;
+  border-top: 6px solid #5ee889;
+  padding: 1.4rem 1.6rem;
+  background: #101310;
+  height: 100%;
+}
+
+.swe-project h3 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: #f2f0e8;
+}
+
+.swe-stack {
+  color: #5ee889;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  margin: 0.4rem 0 0.9rem;
+}
+
+/* skills */
+.swe-skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.4rem;
+}
+
+.swe-skill-group {
+  border: 1px solid #5ee88944;
+  padding: 1.2rem 1.4rem;
+  background: #101310;
+  height: 100%;
+}
+
+.swe-skill-group h3 {
+  color: #5ee889;
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  margin-bottom: 0.9rem;
+}
+
+.swe-skill-group ul {
+  list-style: none;
+  font-family: var(--font-body);
+  color: #c9c7bd;
+  line-height: 1.9;
+  font-size: 0.95rem;
+}
+
+.swe-skill-group li::before {
+  content: '▪ ';
+  color: #5ee88999;
+}
+
+/* footer */
+.swe-footer {
+  padding: 2.5rem clamp(1rem, 4vw, 4rem) 3.5rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  color: #8f8d84;
+}
+
+.swe-footer-flip {
+  color: #5ee889;
+  font-family: var(--font-mono);
+  font-size: inherit;
+  letter-spacing: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.swe-footer-flip:hover {
+  color: #e8e6de;
+}
+
+@media (max-width: 760px) {
+  .swe-nav {
+    flex-wrap: wrap;
+  }
+  .swe-nav nav {
+    order: 3;
+    flex: 1 1 100%;
+    border-top: 2px solid #5ee88933;
+    overflow-x: auto;
+  }
+  .swe-nav nav a {
+    flex: 1;
+    justify-content: center;
+    padding: 0.7rem 0.8rem;
+  }
+  .swe-flip {
+    margin-left: auto;
+  }
+}
