@@ -40,8 +40,8 @@ export default function BigCursor({ enabled }: { enabled: boolean }) {
       <svg viewBox="0 0 24 24" width="42" height="42">
         <path
           d="M4 1 L4 19 L9 15 L12 22 L15.5 20.5 L12.5 13.5 L19 13 Z"
-          fill="var(--cursor-fill, #141414)"
-          stroke="#efe6d3"
+          fill="var(--black)"
+          stroke="var(--white)"
           strokeWidth="1.4"
         />
       </svg>

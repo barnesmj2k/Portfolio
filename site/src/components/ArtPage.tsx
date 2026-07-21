@@ -6,11 +6,11 @@ import Reveal from './Reveal'
 import BigCursor from './BigCursor'
 
 const NAV = [
-  { label: 'PHOTO', href: '#photo' },
-  { label: 'FILM', href: '#film' },
-  { label: 'MOTION', href: '#motion' },
-  { label: 'DESIGN', href: '#design' },
-  { label: 'PIXEL', href: '#pixel' },
+  { label: 'Photo', href: '#photo' },
+  { label: 'Film', href: '#film' },
+  { label: 'Motion', href: '#motion' },
+  { label: 'Design', href: '#design' },
+  { label: 'Pixel', href: '#pixel' },
 ]
 
 export default function ArtPage({ active }: { active: boolean }) {
@@ -50,29 +50,27 @@ export default function ArtPage({ active }: { active: boolean }) {
           ))}
         </nav>
         <button type="button" className="flip-btn" onClick={() => navigate('/swe')}>
-          ENGINEER <span className="flip-arrow">⟳</span>
+          Engineer <span className="flip-arrow">⟳</span>
         </button>
       </header>
 
       <main id="top">
         {/* HERO */}
         <section className="hero">
-          <p className="hero-kicker">EST. 2000-SOMETHING — BOONE, NC</p>
+          <p className="hero-kicker">Est. 2000-something — Boone, NC</p>
           <h1 className="hero-title">
-            <span>MATT</span>
+            <span>Matt</span>
             <span className="hero-row">
-              BARNES
+              Barnes
               <span className="campfire" title="stay warm" />
             </span>
           </h1>
-          <p className="hero-sub">
-            PHOTOGRAPHER ✕ FILMMAKER ✕ ANIMATOR ✕ DESIGNER
-          </p>
+          <p className="hero-sub">Photographer ✕ Filmmaker ✕ Animator ✕ Designer</p>
           <div className="marquee" aria-hidden="true">
             <div className="marquee-inner">
               {Array.from({ length: 2 }).map((_, i) => (
                 <span key={i}>
-                  PHOTOGRAPHY ★ VIDEOGRAPHY ★ ANIMATION ★ GRAPHIC DESIGN ★ PIXEL ART ★{' '}
+                  Photography ★ Videography ★ Animation ★ Graphic Design ★ Pixel Art ★{' '}
                 </span>
               ))}
             </div>
@@ -83,7 +81,7 @@ export default function ArtPage({ active }: { active: boolean }) {
         <section id="photo" className="section">
           <Reveal>
             <h2 className="section-title">
-              <span className="section-num">01</span>PHOTO
+              <span className="section-num">01</span>Photo
             </h2>
           </Reveal>
           <div className="photo-grid">
@@ -98,10 +96,10 @@ export default function ArtPage({ active }: { active: boolean }) {
         </section>
 
         {/* FILM */}
-        <section id="film" className="section section-dark">
+        <section id="film" className="section">
           <Reveal>
             <h2 className="section-title">
-              <span className="section-num">02</span>FILM
+              <span className="section-num">02</span>Film
             </h2>
           </Reveal>
           <div className="film-list">
@@ -118,7 +116,7 @@ export default function ArtPage({ active }: { active: boolean }) {
         <section id="motion" className="section">
           <Reveal>
             <h2 className="section-title">
-              <span className="section-num">03</span>MOTION
+              <span className="section-num">03</span>Motion
             </h2>
           </Reveal>
           <Reveal className="film-item motion-item">
@@ -131,7 +129,7 @@ export default function ArtPage({ active }: { active: boolean }) {
         <section id="design" className="section">
           <Reveal>
             <h2 className="section-title">
-              <span className="section-num">04</span>DESIGN
+              <span className="section-num">04</span>Design
             </h2>
           </Reveal>
           <div className="design-grid">
@@ -147,10 +145,10 @@ export default function ArtPage({ active }: { active: boolean }) {
         </section>
 
         {/* PIXEL */}
-        <section id="pixel" className="section section-night">
+        <section id="pixel" className="section">
           <Reveal>
             <h2 className="section-title">
-              <span className="section-num">05</span>PIXEL
+              <span className="section-num">05</span>Pixel
             </h2>
           </Reveal>
           <Reveal className="pixel-scene">
@@ -162,25 +160,25 @@ export default function ArtPage({ active }: { active: boolean }) {
               ))}
             </div>
             <div className="pixel-ground" aria-hidden="true" />
-            <p className="pixel-note">HAND-PLACED PIXELS. NO AI. 64×80 CAMPFIRE, 4 FRAMES.</p>
+            <p className="pixel-note">Hand-placed pixels. No AI. 64×80 campfire, 4 frames.</p>
           </Reveal>
         </section>
 
         {/* FOOTER */}
         <footer className="art-footer">
-          <h2 className="footer-big">LET'S MAKE SOMETHING</h2>
+          <h2 className="footer-big">Let's make something</h2>
           <div className="footer-links">
-            <ScrambleLink text="EMAIL" href="mailto:barnesmj2k@gmail.com" className="footer-link" />
-            <ScrambleLink text="GITHUB" href="https://github.com/barnesmj2k" external className="footer-link" />
+            <ScrambleLink text="Email" href="mailto:barnesmj2k@gmail.com" className="footer-link" />
+            <ScrambleLink text="GitHub" href="https://github.com/barnesmj2k" external className="footer-link" />
             <ScrambleLink
-              text="LINKEDIN"
+              text="LinkedIn"
               href="https://www.linkedin.com/in/matthew-barnes-7bbb47240/"
               external
               className="footer-link"
             />
-            <ScrambleLink text="SWE PORTFOLIO" onClick={() => navigate('/swe')} className="footer-link" />
+            <ScrambleLink text="SWE portfolio" onClick={() => navigate('/swe')} className="footer-link" />
           </div>
-          <p className="footer-fine">© 2026 MATT BARNES — ALL PIXELS MINE</p>
+          <p className="footer-fine">© 2026 Matt Barnes — all pixels mine</p>
         </footer>
       </main>
 
