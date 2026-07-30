@@ -1,8 +1,8 @@
 /**
  * Dev-only Vite plugin: adds the endpoints the frontend drag-and-drop
- * UI calls (see DropTarget/EditableTitle/NewCollectionForm in
- * Collections.tsx), all editing src/media.ts and/or the actual media
- * files on disk.
+ * UI calls (see DropTarget/EditableTitle/NewCollectionForm/
+ * useHeroResize in Collections.tsx), all editing src/media.ts and/or
+ * the actual media files on disk.
  *
  * POST /__dev/add-media — given a dropped file + collection title +
  * whether it's the hero item:
@@ -19,6 +19,12 @@
  * POST /__dev/set-hero-media — given a collection title + a file name
  * already in that collection, marks it hero: true and demotes
  * whatever was hero before. No files touched, just media.ts.
+ *
+ * POST /__dev/set-collection-height — given a collection title + a
+ * pixel height, writes/updates that collection's `gridHeight` in
+ * media.ts. No files touched. Unlike the others above, this is a
+ * layout value that's meant to affect the deployed site too, not a
+ * dev-only convenience — only the drag interaction is dev-only.
  *
  * POST /__dev/create-collection — given a title, adds a new
  * { title, folder, media: [] } entry to `collections` (folder is
@@ -359,6 +365,53 @@ async function handleSetHero(req, res) {
   }
 }
 
+async function handleSetCollectionHeight(req, res) {
+  try {
+    const { collectionTitle, height } = await readJsonBody(req)
+    const numericHeight = Number(height)
+    if (!collectionTitle || !Number.isFinite(numericHeight)) {
+      res.statusCode = 400
+      res.end('Missing collectionTitle or invalid height')
+      return
+    }
+    const clamped = Math.max(160, Math.round(numericHeight))
+
+    const sourceFile = openMediaTs()
+    const collectionObj = findCollectionObject(sourceFile, collectionTitle)
+    if (!collectionObj) {
+      res.statusCode = 404
+      res.end(`No collection titled "${collectionTitle}" found in media.ts`)
+      return
+    }
+
+    const existingHeightProp = collectionObj.getProperty('gridHeight')
+    if (existingHeightProp) {
+      // Updating a value in place stays clean single-line — no reformatting risk.
+      existingHeightProp.setInitializer(String(clamped))
+    } else {
+      // Adding a brand new property via addPropertyAssignment reformats the
+      // whole object unpredictably (same issue fixed in handleSetHero above),
+      // so rebuild the object as text instead, preserving the (possibly
+      // large, multi-line) `media` array's text completely untouched.
+      const titleText = collectionObj.getPropertyOrThrow('title').getText()
+      const folderText = collectionObj.getPropertyOrThrow('folder').getText()
+      const mediaText = collectionObj.getPropertyOrThrow('media').getText()
+      collectionObj.replaceWithText(
+        `{\n    ${titleText},\n    ${folderText},\n    gridHeight: ${clamped},\n    ${mediaText},\n  }`,
+      )
+    }
+    sourceFile.saveSync()
+
+    res.statusCode = 200
+    res.setHeader('Content-Type', 'application/json')
+    res.end(JSON.stringify({ ok: true, height: clamped }))
+  } catch (err) {
+    console.error('[media-upload] set-collection-height failed', err)
+    res.statusCode = 500
+    res.end(String((err && err.message) || err))
+  }
+}
+
 async function handleCreateCollection(req, res) {
   try {
     const { title } = await readJsonBody(req)
@@ -473,6 +526,7 @@ export default function mediaUploadPlugin() {
       route(server, '/__dev/add-media', handleUpload)
       route(server, '/__dev/delete-media', handleDelete)
       route(server, '/__dev/set-hero-media', handleSetHero)
+      route(server, '/__dev/set-collection-height', handleSetCollectionHeight)
       route(server, '/__dev/create-collection', handleCreateCollection)
       route(server, '/__dev/rename-collection', handleRenameCollection)
     },

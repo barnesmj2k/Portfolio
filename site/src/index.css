@@ -349,6 +349,18 @@ a {
 }
 
 .collection-section {
+  display: flex;
+  flex-direction: column;
+  /* Center title+grid vertically when a manually-set gridHeight (see
+     .collection-grid) is shorter than the one-screen minimum below,
+     rather than leaving them packed at the top with empty space under. */
+  justify-content: center;
+  /* Fills the screen by default (below the 64px sticky nav) so you
+     don't see adjacent collections while viewing one — but this is a
+     MIN, not a max, so a collection with extra rows of media, or a
+     manually-dragged gridHeight, grows taller instead of squeezing. */
+  min-height: calc(100vh - 64px);
+  box-sizing: border-box;
   padding: clamp(3rem, 7vw, 6rem) 0;
   border-bottom: 1px solid var(--black);
   background: var(--white);
@@ -361,6 +373,7 @@ a {
 }
 
 .collection-title {
+  flex: 0 0 auto;
   font-family: var(--font-sans);
   font-weight: 800;
   font-size: clamp(1.7rem, 3.5vw, 2.75rem);
@@ -446,10 +459,14 @@ input.collection-title-input {
 }
 
 .collection-grid {
+  /* No fixed height: this fills whatever space is left in the section
+     (which is at least one screen — see .collection-section) by
+     default, but grows past that if collection-side's content (more
+     photo rows) naturally needs more room than that. */
+  flex: 1 1 auto;
   display: grid;
   grid-template-columns: 1.6fr 1fr;
   gap: 4px;
-  height: clamp(300px, 52vh, 520px);
   overflow: hidden;
 }
 
@@ -457,11 +474,11 @@ input.collection-title-input {
  * Grid items default to min-height/min-width: auto, which refuses to
  * shrink below the item's content's natural size. Videos (every
  * collection's hero cell is one) carry their own intrinsic size, so
- * without this override they were forcing the row taller than the
- * container's fixed height above and spilling into whatever section
+ * without this override they'd force their row taller than whatever
+ * height grid-auto-rows assigns it and spill into whatever section
  * came next. min-height/width: 0 on the actual grid items (drop-target,
- * collection-side) restores the "shrink to fit, crop the rest" behavior
- * object-fit: cover is supposed to give.
+ * collection-side) restores the "crop to the row, don't blow past it"
+ * behavior object-fit: cover is supposed to give.
  */
 .drop-target,
 .collection-side {
@@ -472,7 +489,12 @@ input.collection-title-input {
 .collection-side {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
+  /* Auto-flows into however many rows the photo count needs (2 photos
+     per row) instead of hardcoding exactly 2 rows — a 3rd row just
+     adds height rather than squeezing everything into the same space.
+     minmax keeps rows from getting too thin, but lets them expand to
+     fill the section's one-screen minimum when there's room to spare. */
+  grid-auto-rows: minmax(160px, 1fr);
   gap: 4px;
 }
 
@@ -557,6 +579,38 @@ input.collection-title-input {
   background: rgba(13, 13, 13, 0.9);
 }
 
+/* Straddles the hero's actual bottom edge (half in, half out) for an
+   easy-to-grab target without needing pixel-perfect precision. */
+.hero-resize-handle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 14px;
+  z-index: 4;
+  cursor: ns-resize;
+}
+
+.hero-resize-handle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  transform: translateX(-50%);
+  width: 48px;
+  height: 4px;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+
+.drop-target:hover .hero-resize-handle::after {
+  background: rgba(13, 13, 13, 0.55);
+}
+
+.collection-dark .drop-target:hover .hero-resize-handle::after {
+  background: rgba(255, 255, 255, 0.7);
+}
+
 .collection-cell {
   position: relative;
   width: 100%;
@@ -614,9 +668,14 @@ input.collection-title-input {
 }
 
 @media (max-width: 760px) {
+  .collection-section {
+    /* Mobile already stacks hero/side vertically and scrolls normally —
+       forcing a one-screen minimum here would just leave blank space
+       under shorter collections. */
+    min-height: 0;
+  }
   .collection-grid {
     grid-template-columns: 1fr;
-    height: auto;
   }
   .collection-hero {
     aspect-ratio: 4 / 3;

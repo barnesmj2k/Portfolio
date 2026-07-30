@@ -43,6 +43,8 @@ export type Collection = {
   title: string
   /** Matches both Art/collections/<folder>/ and public/media/collections/<folder>/. */
   folder: string
+  /** Height in pixels of the whole media block. Set by dragging the hero's bottom edge; omit to size automatically. */
+  gridHeight?: number
   media: CollectionMedia[]
 }
 
@@ -61,6 +63,14 @@ export type Collection = {
  * static hosting, so there's nothing there to receive a file or edit
  * source code. Visitors to the live site can never add or remove
  * anything.
+ *
+ * RESIZING A COLLECTION: drag the bottom edge of the hero image/video
+ * up or down (same dev-only setup as above) to grow or shrink the
+ * whole block — handy when a portrait video or photo makes the
+ * default size look wrong. This writes `gridHeight` below. Unlike the
+ * add/remove tools, this IS a layout decision, so it carries through
+ * to the deployed site rather than being dev-only in its effect —
+ * only the drag interaction itself requires the dev server.
  *
  * ADDING MEDIA BY HAND INSTEAD
  * -----------------------------
@@ -139,7 +149,12 @@ export const collections: Collection[] = [
     folder: 'bugs',
     media: [{ file: 'Bugs.mov', hero: true }],
   },
-  { title: 'Tour', folder: 'tour', media: [] },
+  {
+      title: 'Tour',
+      folder: 'tour',
+      gridHeight: 847,
+      media: [{ file: 'evanPlayingBehindhisHead.mp4', hero: true }, { file: 'P1008174.jpg' }],
+    },
   {
     title: 'Wedding',
     folder: 'wedding',
@@ -151,7 +166,11 @@ export const collections: Collection[] = [
         { file: 'wedding.mov', hero: true }
     ],
   },
-    { title: 'Test Collection', folder: 'test-collection', media: [] }
+    {
+        title: 'Test Collection',
+        folder: 'test-collection',
+        media: [],
+      }
 ]
 
 export const designs = [

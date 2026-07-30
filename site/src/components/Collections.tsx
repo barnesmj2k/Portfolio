@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { DragEvent, FormEvent, ReactNode } from 'react'
+import type { DragEvent, FormEvent, MouseEvent as ReactMouseEvent, ReactNode, RefObject } from 'react'
 import { collections, isVideoSrc, mediaSrc } from '../media'
 import type { CollectionMedia } from '../media'
 import Reveal from './Reveal'
 
 const DRAG_DROP_ENABLED = import.meta.env.DEV
+const MIN_GRID_HEIGHT = 200
 
 function CollectionVideo({ src, start = 0, end }: { src: string; start?: number; end?: number }) {
   const ref = useRef<HTMLVideoElement>(null)
@@ -325,6 +326,63 @@ function NewCollectionForm() {
   )
 }
 
+/**
+ * Dev-only drag-to-resize on the hero's bottom edge: sets the whole
+ * collection block's height directly (media.ts's `gridHeight`), rather
+ * than it being derived from content. Live height is applied locally
+ * while dragging; the final value is committed to /__dev/set-
+ * collection-height on release, which Vite then hot-reloads.
+ */
+function useHeroResize(collectionTitle: string, gridRef: RefObject<HTMLDivElement | null>) {
+  const [liveHeight, setLiveHeight] = useState<number | null>(null)
+
+  const startResize = useCallback(
+    (e: ReactMouseEvent) => {
+      e.preventDefault()
+      const grid = gridRef.current
+      if (!grid) return
+      const startY = e.clientY
+      const startHeight = grid.getBoundingClientRect().height
+      document.body.style.cursor = 'ns-resize'
+      document.body.style.userSelect = 'none'
+
+      const onMouseMove = (moveEvent: globalThis.MouseEvent) => {
+        const next = Math.max(MIN_GRID_HEIGHT, Math.round(startHeight + (moveEvent.clientY - startY)))
+        setLiveHeight(next)
+      }
+
+      const onMouseUp = async (upEvent: globalThis.MouseEvent) => {
+        window.removeEventListener('mousemove', onMouseMove)
+        window.removeEventListener('mouseup', onMouseUp)
+        document.body.style.cursor = ''
+        document.body.style.userSelect = ''
+
+        const finalHeight = Math.max(MIN_GRID_HEIGHT, Math.round(startHeight + (upEvent.clientY - startY)))
+        setLiveHeight(finalHeight)
+        try {
+          const res = await fetch('/__dev/set-collection-height', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ collectionTitle, height: finalHeight }),
+          })
+          if (!res.ok) throw new Error(await res.text())
+          // media.ts was just rewritten on disk — Vite's watcher picks
+          // up the change and reloads on its own from here.
+        } catch (err) {
+          console.error('[collection resize]', err)
+          window.alert(`Resize failed: ${err instanceof Error ? err.message : err}`)
+        }
+      }
+
+      window.addEventListener('mousemove', onMouseMove)
+      window.addEventListener('mouseup', onMouseUp)
+    },
+    [collectionTitle, gridRef],
+  )
+
+  return { liveHeight, startResize }
+}
+
 function MediaCell({
   item,
   folder,
@@ -351,14 +409,19 @@ function CollectionSection({
   folder,
   media,
   dark,
+  gridHeight,
 }: {
   title: string
   folder: string
   media: CollectionMedia[]
   dark: boolean
+  gridHeight?: number
 }) {
   const hero = media.find((m) => m.hero) ?? media[0]
   const rest = hero ? media.filter((m) => m !== hero) : []
+  const gridRef = useRef<HTMLDivElement>(null)
+  const { liveHeight, startResize } = useHeroResize(title, gridRef)
+  const appliedHeight = liveHeight ?? gridHeight
 
   return (
     <section className={`collection-section${dark ? ' collection-dark' : ''}`}>
@@ -366,13 +429,26 @@ function CollectionSection({
         <EditableTitle title={title} />
       </Reveal>
       <Reveal>
-        <div className="collection-grid">
+        <div
+          ref={gridRef}
+          className="collection-grid"
+          style={appliedHeight ? { height: `${appliedHeight}px`, flex: `0 0 ${appliedHeight}px` } : undefined}
+        >
           <DropTarget collectionTitle={title} hero existingFile={hero?.file}>
-            {hero ? (
-              <MediaCell item={hero} folder={folder} className="collection-hero" />
-            ) : (
-              <div className="collection-cell collection-hero collection-placeholder">Add media</div>
-            )}
+            <>
+              {hero ? (
+                <MediaCell item={hero} folder={folder} className="collection-hero" />
+              ) : (
+                <div className="collection-cell collection-hero collection-placeholder">Add media</div>
+              )}
+              {DRAG_DROP_ENABLED && (
+                <div
+                  className="hero-resize-handle"
+                  onMouseDown={startResize}
+                  title="Drag to resize this collection"
+                />
+              )}
+            </>
           </DropTarget>
           <div className="collection-side">
             {rest.length > 0
@@ -397,7 +473,14 @@ export default function Collections() {
   return (
     <>
       {collections.map((c, i) => (
-        <CollectionSection key={c.title} title={c.title} folder={c.folder} media={c.media} dark={i % 2 === 1} />
+        <CollectionSection
+          key={c.title}
+          title={c.title}
+          folder={c.folder}
+          media={c.media}
+          dark={i % 2 === 1}
+          gridHeight={c.gridHeight}
+        />
       ))}
       <NewCollectionForm />
     </>
