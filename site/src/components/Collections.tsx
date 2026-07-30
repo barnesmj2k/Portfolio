@@ -1,0 +1,405 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { DragEvent, FormEvent, ReactNode } from 'react'
+import { collections, isVideoSrc, mediaSrc } from '../media'
+import type { CollectionMedia } from '../media'
+import Reveal from './Reveal'
+
+const DRAG_DROP_ENABLED = import.meta.env.DEV
+
+function CollectionVideo({ src, start = 0, end }: { src: string; start?: number; end?: number }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  const [playing, setPlaying] = useState(true)
+
+  useEffect(() => {
+    const v = ref.current
+    if (!v) return
+
+    const seekToStart = () => {
+      v.currentTime = start
+    }
+    const onTimeUpdate = () => {
+      if (end !== undefined && v.currentTime >= end) seekToStart()
+    }
+    const onEnded = () => {
+      seekToStart()
+      v.play()
+    }
+
+    if (v.readyState >= 1) seekToStart()
+    v.addEventListener('loadedmetadata', seekToStart)
+    v.addEventListener('timeupdate', onTimeUpdate)
+    v.addEventListener('ended', onEnded)
+    return () => {
+      v.removeEventListener('loadedmetadata', seekToStart)
+      v.removeEventListener('timeupdate', onTimeUpdate)
+      v.removeEventListener('ended', onEnded)
+    }
+  }, [start, end])
+
+  const toggle = () => {
+    const v = ref.current
+    if (!v) return
+    if (v.paused) {
+      v.play()
+      setPlaying(true)
+    } else {
+      v.pause()
+      setPlaying(false)
+    }
+  }
+
+  return (
+    <div className="media-video-wrap">
+      <video ref={ref} src={src} autoPlay muted playsInline />
+      <button
+        type="button"
+        className="media-pause-btn"
+        onClick={toggle}
+        aria-label={playing ? 'Pause video' : 'Play video'}
+      >
+        {playing ? '❚❚' : '►'}
+      </button>
+    </div>
+  )
+}
+
+/**
+ * Dev-only drag target: drop a photo/video onto this cell and it's
+ * uploaded to the /__dev/add-media endpoint (see vite-plugins/media-
+ * upload.mjs), which resizes/compresses it and updates media.ts. If
+ * `existingFile` is set (the cell already has media in it), a small
+ * delete button also appears (calling /__dev/delete-media), and — for
+ * non-hero cells — a "make hero" button too (calling
+ * /__dev/set-hero-media, which just re-flags media.ts, no file I/O).
+ * Vite hot-reloads the page once it sees media.ts change, for any of
+ * these. No-op outside of `npm run dev` — never rendered in the
+ * production build, and none of these endpoints exist there at all.
+ */
+function DropTarget({
+  collectionTitle,
+  hero,
+  existingFile,
+  children,
+}: {
+  collectionTitle: string
+  hero: boolean
+  existingFile?: string
+  children: ReactNode
+}) {
+  const [dragOver, setDragOver] = useState(false)
+  const [status, setStatus] = useState<'idle' | 'uploading' | 'deleting' | 'promoting' | 'error'>('idle')
+  // Guards against a duplicate/overlapping drop firing a second upload for
+  // the same file before the first finishes — checked synchronously, not
+  // via `status` state, since a second event can land before React re-renders.
+  const inFlightRef = useRef(false)
+
+  const upload = useCallback(
+    async (file: File) => {
+      if (inFlightRef.current) return
+      inFlightRef.current = true
+      setStatus('uploading')
+      const form = new FormData()
+      form.append('collectionTitle', collectionTitle)
+      form.append('hero', String(hero))
+      form.append('file', file)
+      try {
+        const res = await fetch('/__dev/add-media', { method: 'POST', body: form })
+        if (!res.ok) throw new Error(await res.text())
+        // media.ts was just rewritten on disk — Vite's watcher picks up
+        // the change and reloads on its own from here.
+        setStatus('idle')
+      } catch (err) {
+        console.error('[media drop]', err)
+        setStatus('error')
+      } finally {
+        inFlightRef.current = false
+      }
+    },
+    [collectionTitle, hero],
+  )
+
+  const deleteExisting = useCallback(async () => {
+    if (inFlightRef.current || !existingFile) return
+    if (!window.confirm(`Delete "${existingFile}" from ${collectionTitle}? This removes the actual file too.`)) return
+    inFlightRef.current = true
+    setStatus('deleting')
+    try {
+      const res = await fetch('/__dev/delete-media', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ collectionTitle, file: existingFile }),
+      })
+      if (!res.ok) throw new Error(await res.text())
+      setStatus('idle')
+    } catch (err) {
+      console.error('[media delete]', err)
+      setStatus('error')
+    } finally {
+      inFlightRef.current = false
+    }
+  }, [collectionTitle, existingFile])
+
+  const promoteToHero = useCallback(async () => {
+    if (inFlightRef.current || !existingFile) return
+    inFlightRef.current = true
+    setStatus('promoting')
+    try {
+      const res = await fetch('/__dev/set-hero-media', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ collectionTitle, file: existingFile }),
+      })
+      if (!res.ok) throw new Error(await res.text())
+      setStatus('idle')
+    } catch (err) {
+      console.error('[media set-hero]', err)
+      setStatus('error')
+    } finally {
+      inFlightRef.current = false
+    }
+  }, [collectionTitle, existingFile])
+
+  if (!DRAG_DROP_ENABLED) return <>{children}</>
+
+  const onDrop = (e: DragEvent) => {
+    e.preventDefault()
+    setDragOver(false)
+    const file = e.dataTransfer.files?.[0]
+    if (file) upload(file)
+  }
+
+  return (
+    <div
+      className={`drop-target${dragOver ? ' drag-over' : ''}`}
+      onDragOver={(e) => {
+        e.preventDefault()
+        setDragOver(true)
+      }}
+      onDragLeave={() => setDragOver(false)}
+      onDrop={onDrop}
+    >
+      {children}
+      {existingFile && !hero && (
+        <button type="button" className="drop-hero-btn" onClick={promoteToHero} aria-label={`Make ${existingFile} the hero`}>
+          ★
+        </button>
+      )}
+      {existingFile && (
+        <button type="button" className="drop-delete-btn" onClick={deleteExisting} aria-label={`Delete ${existingFile}`}>
+          ✕
+        </button>
+      )}
+      {status === 'uploading' && <div className="drop-status">Uploading…</div>}
+      {status === 'deleting' && <div className="drop-status">Deleting…</div>}
+      {status === 'promoting' && <div className="drop-status">Setting hero…</div>}
+      {status === 'error' && <div className="drop-status drop-status-error">Failed — see console</div>}
+    </div>
+  )
+}
+
+/**
+ * Dev-only editable collection title: click to rename in place. Calls
+ * /__dev/rename-collection (title only — the folder and every file on
+ * disk stay put). Plain static <h2> in production.
+ */
+function EditableTitle({ title }: { title: string }) {
+  const [editing, setEditing] = useState(false)
+  const [value, setValue] = useState(title)
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    setValue(title)
+  }, [title])
+
+  if (!DRAG_DROP_ENABLED) return <h2 className="collection-title">{title}</h2>
+
+  const commit = async () => {
+    const trimmed = value.trim()
+    setEditing(false)
+    if (!trimmed || trimmed === title) {
+      setValue(title)
+      return
+    }
+    setSaving(true)
+    try {
+      const res = await fetch('/__dev/rename-collection', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ oldTitle: title, newTitle: trimmed }),
+      })
+      if (!res.ok) throw new Error(await res.text())
+      // media.ts was just rewritten on disk — Vite's watcher picks up
+      // the change and reloads on its own from here.
+    } catch (err) {
+      console.error('[collection rename]', err)
+      window.alert(`Rename failed: ${err instanceof Error ? err.message : err}`)
+      setValue(title)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (editing) {
+    return (
+      <input
+        className="collection-title collection-title-input"
+        value={value}
+        autoFocus
+        onFocus={(e) => e.currentTarget.select()}
+        onChange={(e) => setValue(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur()
+          if (e.key === 'Escape') {
+            setValue(title)
+            setEditing(false)
+          }
+        }}
+      />
+    )
+  }
+
+  return (
+    <h2
+      className="collection-title collection-title-editable"
+      onClick={() => setEditing(true)}
+      title="Click to rename this collection"
+    >
+      {title}
+      {saving && <span className="collection-title-status"> Saving…</span>}
+    </h2>
+  )
+}
+
+/**
+ * Dev-only "+ New Collection" form, rendered after the last collection.
+ * Calls /__dev/create-collection, which slugifies the title into a
+ * folder name and adds a new { title, folder, media: [] } entry.
+ */
+function NewCollectionForm() {
+  const [title, setTitle] = useState('')
+  const [status, setStatus] = useState<'idle' | 'creating' | 'error'>('idle')
+  const [error, setError] = useState('')
+
+  if (!DRAG_DROP_ENABLED) return null
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    const trimmed = title.trim()
+    if (!trimmed) return
+    setStatus('creating')
+    setError('')
+    try {
+      const res = await fetch('/__dev/create-collection', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: trimmed }),
+      })
+      if (!res.ok) throw new Error(await res.text())
+      setTitle('')
+      setStatus('idle')
+      // media.ts was just rewritten on disk — Vite's watcher picks up
+      // the change and reloads on its own from here.
+    } catch (err) {
+      console.error('[create collection]', err)
+      setError(err instanceof Error ? err.message : String(err))
+      setStatus('error')
+    }
+  }
+
+  return (
+    <section className="new-collection-form">
+      <form onSubmit={submit}>
+        <input
+          type="text"
+          placeholder="New collection title…"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
+        <button type="submit" disabled={status === 'creating' || !title.trim()}>
+          {status === 'creating' ? 'Creating…' : '+ New Collection'}
+        </button>
+      </form>
+      {status === 'error' && <p className="new-collection-error">{error}</p>}
+    </section>
+  )
+}
+
+function MediaCell({
+  item,
+  folder,
+  className = '',
+}: {
+  item: CollectionMedia
+  folder: string
+  className?: string
+}) {
+  const src = mediaSrc(folder, item.file)
+  return (
+    <div className={`collection-cell ${className}`}>
+      {isVideoSrc(src) ? (
+        <CollectionVideo src={src} start={item.start} end={item.end} />
+      ) : (
+        <img src={src} loading="lazy" alt="" />
+      )}
+    </div>
+  )
+}
+
+function CollectionSection({
+  title,
+  folder,
+  media,
+  dark,
+}: {
+  title: string
+  folder: string
+  media: CollectionMedia[]
+  dark: boolean
+}) {
+  const hero = media.find((m) => m.hero) ?? media[0]
+  const rest = hero ? media.filter((m) => m !== hero) : []
+
+  return (
+    <section className={`collection-section${dark ? ' collection-dark' : ''}`}>
+      <Reveal>
+        <EditableTitle title={title} />
+      </Reveal>
+      <Reveal>
+        <div className="collection-grid">
+          <DropTarget collectionTitle={title} hero existingFile={hero?.file}>
+            {hero ? (
+              <MediaCell item={hero} folder={folder} className="collection-hero" />
+            ) : (
+              <div className="collection-cell collection-hero collection-placeholder">Add media</div>
+            )}
+          </DropTarget>
+          <div className="collection-side">
+            {rest.length > 0
+              ? rest.map((m, i) => (
+                  <DropTarget key={i} collectionTitle={title} hero={false} existingFile={m.file}>
+                    <MediaCell item={m} folder={folder} />
+                  </DropTarget>
+                ))
+              : Array.from({ length: 4 }).map((_, i) => (
+                  <DropTarget key={i} collectionTitle={title} hero={false}>
+                    <div className="collection-cell collection-placeholder">Add media</div>
+                  </DropTarget>
+                ))}
+          </div>
+        </div>
+      </Reveal>
+    </section>
+  )
+}
+
+export default function Collections() {
+  return (
+    <>
+      {collections.map((c, i) => (
+        <CollectionSection key={c.title} title={c.title} folder={c.folder} media={c.media} dark={i % 2 === 1} />
+      ))}
+      <NewCollectionForm />
+    </>
+  )
+}

@@ -4,14 +4,20 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/sync-media.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/sync-media.mjs",
     "build": "tsc && vite build",
     "preview": "vite preview"
   },
   "devDependencies": {
+    "@types/busboy": "^1.5.4",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.3",
+    "busboy": "^1.6.0",
+    "sharp": "^0.35.3",
+    "ts-morph": "^28.0.0",
     "typescript": "~6.0.2",
     "vite": "^8.1.1"
   },

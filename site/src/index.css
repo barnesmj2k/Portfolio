@@ -293,12 +293,6 @@ a {
   display: block;
 }
 
-.hero-title .hero-row {
-  display: flex;
-  align-items: flex-end;
-  gap: clamp(0.5rem, 2vw, 1.5rem);
-}
-
 .hero-sub {
   font-family: var(--font-sans);
   font-weight: 600;
@@ -349,6 +343,289 @@ a {
   scroll-margin-top: 64px;
 }
 
+/* ============ COLLECTIONS (photo + video) ============ */
+#collections {
+  scroll-margin-top: 64px;
+}
+
+.collection-section {
+  padding: clamp(3rem, 7vw, 6rem) 0;
+  border-bottom: 1px solid var(--black);
+  background: var(--white);
+  color: var(--black);
+}
+
+.collection-dark {
+  background: var(--black);
+  color: var(--white);
+}
+
+.collection-title {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: clamp(1.7rem, 3.5vw, 2.75rem);
+  letter-spacing: -0.01em;
+  padding: 0 clamp(1.25rem, 4vw, 3rem);
+  margin-bottom: clamp(0.75rem, 1.8vw, 1.25rem);
+}
+
+.collection-title-editable {
+  cursor: text;
+  border-bottom: 2px dashed transparent;
+}
+
+.collection-title-editable:hover {
+  border-bottom-color: currentColor;
+}
+
+.collection-title-status {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.9rem;
+  opacity: 0.6;
+}
+
+input.collection-title-input {
+  display: block;
+  width: calc(100% - 2 * clamp(1.25rem, 4vw, 3rem));
+  margin: 0 clamp(1.25rem, 4vw, 3rem) clamp(1.5rem, 4vw, 2.5rem);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid currentColor;
+  color: inherit;
+  padding: 0;
+}
+
+.new-collection-form {
+  padding: clamp(2rem, 5vw, 3rem) clamp(1.25rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--black);
+}
+
+.new-collection-form form {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  max-width: 480px;
+}
+
+.new-collection-form input {
+  flex: 1;
+  min-width: 220px;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--black);
+  background: var(--white);
+  color: var(--black);
+}
+
+.new-collection-form button {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--black);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.new-collection-form button:hover:not(:disabled) {
+  background: var(--black);
+  color: var(--white);
+}
+
+.new-collection-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.new-collection-error {
+  margin-top: 0.8rem;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: #b91c1c;
+}
+
+.collection-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 4px;
+  height: clamp(300px, 52vh, 520px);
+  overflow: hidden;
+}
+
+/*
+ * Grid items default to min-height/min-width: auto, which refuses to
+ * shrink below the item's content's natural size. Videos (every
+ * collection's hero cell is one) carry their own intrinsic size, so
+ * without this override they were forcing the row taller than the
+ * container's fixed height above and spilling into whatever section
+ * came next. min-height/width: 0 on the actual grid items (drop-target,
+ * collection-side) restores the "shrink to fit, crop the rest" behavior
+ * object-fit: cover is supposed to give.
+ */
+.drop-target,
+.collection-side {
+  min-height: 0;
+  min-width: 0;
+}
+
+.collection-side {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 4px;
+}
+
+.drop-target {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.drop-target.drag-over {
+  outline: 2px dashed currentColor;
+  outline-offset: -2px;
+}
+
+.drop-status {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.5rem;
+  background: rgba(13, 13, 13, 0.75);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+}
+
+.drop-status-error {
+  background: rgba(140, 20, 20, 0.85);
+}
+
+.drop-delete-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(13, 13, 13, 0.55);
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.drop-hero-btn {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(13, 13, 13, 0.55);
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.drop-target:hover .drop-delete-btn,
+.drop-target:hover .drop-hero-btn {
+  opacity: 1;
+}
+
+.drop-delete-btn:hover {
+  background: rgba(140, 20, 20, 0.85);
+}
+
+.drop-hero-btn:hover {
+  background: rgba(13, 13, 13, 0.9);
+}
+
+.collection-cell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.collection-cell img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.media-video-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.media-video-wrap video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.media-pause-btn {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(13, 13, 13, 0.55);
+  color: #fff;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+.collection-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.35;
+  border: 1px dashed currentColor;
+}
+
+@media (max-width: 760px) {
+  .collection-grid {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .collection-hero {
+    aspect-ratio: 4 / 3;
+  }
+  .collection-side {
+    aspect-ratio: 4 / 3;
+  }
+}
+
 .section-title {
   display: flex;
   align-items: baseline;
@@ -368,61 +645,6 @@ a {
   letter-spacing: 0.05em;
   border: 1px solid var(--black);
   padding: 0.2rem 0.5rem;
-}
-
-/* photo grid */
-.photo-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: clamp(1rem, 2.5vw, 2rem);
-}
-
-.photo-cell.wide {
-  grid-column: span 2;
-}
-
-.photo-btn {
-  display: block;
-  width: 100%;
-  padding: 0;
-}
-
-.photo-btn img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  aspect-ratio: 4 / 3;
-  transition: opacity 0.4s ease;
-}
-
-.photo-btn:hover img {
-  opacity: 0.82;
-}
-
-/* film */
-.film-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr));
-  gap: clamp(2rem, 5vw, 3.5rem);
-}
-
-.film-item video {
-  width: 100%;
-  border: 1px solid var(--black);
-  background: #000;
-  aspect-ratio: 16 / 9;
-}
-
-.motion-item {
-  max-width: 900px;
-}
-
-.film-title {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 500;
-  font-size: clamp(1.3rem, 3vw, 2.1rem);
-  margin-top: 0.9rem;
 }
 
 /* design grid */
@@ -483,13 +705,6 @@ a {
   background-repeat: no-repeat;
   animation: campfire 0.64s step-end infinite;
   align-self: center;
-}
-
-.hero .campfire {
-  flex: 0 0 clamp(48px, 8vw, 110px);
-  width: clamp(48px, 8vw, 110px);
-  height: clamp(60px, 10vw, 137px);
-  margin-bottom: 0.06em;
 }
 
 .campfire-big {
@@ -590,77 +805,6 @@ a {
   opacity: 0.55;
 }
 
-/* lightbox */
-.lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 500;
-  background: rgba(13, 13, 13, 0.94);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.lightbox img {
-  max-width: min(92vw, 1400px);
-  max-height: 88vh;
-  border: 1px solid var(--white);
-}
-
-.lb-btn {
-  position: absolute;
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 1.2rem;
-  color: var(--black);
-  background: var(--white);
-  border: 1px solid var(--white);
-  width: 52px;
-  height: 52px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition:
-    background 0.2s ease,
-    color 0.2s ease;
-}
-
-.lb-btn:hover {
-  background: var(--black);
-  color: var(--white);
-  border-color: var(--black);
-}
-
-.lb-prev {
-  left: 18px;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-.lb-next {
-  right: 18px;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-.lb-close {
-  top: 18px;
-  right: 18px;
-}
-
-.lb-count {
-  position: absolute;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-family: var(--font-sans);
-  font-weight: 600;
-  color: var(--white);
-  letter-spacing: 0.15em;
-  font-size: 0.78rem;
-}
-
 /* responsive */
 @media (max-width: 760px) {
   .art-nav {
@@ -674,8 +818,5 @@ a {
     margin-top: 0.9rem;
     overflow-x: auto;
     justify-content: flex-start;
-  }
-  .photo-cell.wide {
-    grid-column: span 1;
   }
 }
