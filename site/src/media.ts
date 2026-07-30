@@ -153,7 +153,7 @@ export const collections: Collection[] = [
       title: 'Tour',
       folder: 'tour',
       gridHeight: 847,
-      media: [{ file: 'evanPlayingBehindhisHead.mp4', hero: true }, { file: 'P1008174.jpg' }],
+      media: [{ file: 'evanPlayingBehindhisHead.mp4', hero: true }, { file: 'P1008174.jpg' }, { file: 'P1008023.jpg' }, { file: 'P1300470.jpg' }, { file: 'P1290599.jpg' }],
     },
   {
     title: 'Wedding',

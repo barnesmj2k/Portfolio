@@ -383,6 +383,19 @@ function useHeroResize(collectionTitle: string, gridRef: RefObject<HTMLDivElemen
   return { liveHeight, startResize }
 }
 
+/**
+ * How many trailing "Add media" placeholders to show after the real
+ * side items, so there's always an obvious drop target left over no
+ * matter how many photos already exist — a fresh collection gets a
+ * 2x2 invite (4), and from then on it's "pad to a full row, plus one
+ * more empty row" so you're never left with nowhere to drop the next one.
+ */
+function emptySlotCount(existingCount: number): number {
+  if (existingCount === 0) return 4
+  const padToCompleteRow = existingCount % 2 === 0 ? 0 : 1
+  return padToCompleteRow + 2
+}
+
 function MediaCell({
   item,
   folder,
@@ -438,8 +451,10 @@ function CollectionSection({
             <>
               {hero ? (
                 <MediaCell item={hero} folder={folder} className="collection-hero" />
-              ) : (
+              ) : DRAG_DROP_ENABLED ? (
                 <div className="collection-cell collection-hero collection-placeholder">Add media</div>
+              ) : (
+                <div className="collection-cell collection-hero" />
               )}
               {DRAG_DROP_ENABLED && (
                 <div
@@ -451,17 +466,17 @@ function CollectionSection({
             </>
           </DropTarget>
           <div className="collection-side">
-            {rest.length > 0
-              ? rest.map((m, i) => (
-                  <DropTarget key={i} collectionTitle={title} hero={false} existingFile={m.file}>
-                    <MediaCell item={m} folder={folder} />
-                  </DropTarget>
-                ))
-              : Array.from({ length: 4 }).map((_, i) => (
-                  <DropTarget key={i} collectionTitle={title} hero={false}>
-                    <div className="collection-cell collection-placeholder">Add media</div>
-                  </DropTarget>
-                ))}
+            {rest.map((m) => (
+              <DropTarget key={`item-${m.file}`} collectionTitle={title} hero={false} existingFile={m.file}>
+                <MediaCell item={m} folder={folder} />
+              </DropTarget>
+            ))}
+            {DRAG_DROP_ENABLED &&
+              Array.from({ length: emptySlotCount(rest.length) }).map((_, i) => (
+                <DropTarget key={`empty-${i}`} collectionTitle={title} hero={false}>
+                  <div className="collection-cell collection-placeholder">Add media</div>
+                </DropTarget>
+              ))}
           </div>
         </div>
       </Reveal>
